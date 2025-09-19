@@ -1,0 +1,75 @@
+{
+  "name": "travelmind-api",
+  "version": "1.0.0",
+  "description": "TravelMind.ai Backend API with Ollama AI and MariaDB",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "build": "echo 'No build step required for Node.js'",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "db:migrate": "node src/database/migrate.js",
+    "db:seed": "node src/database/seed.js",
+    "db:reset": "npm run db:migrate && npm run db:seed",
+    "lint": "eslint src --ext .js",
+    "lint:fix": "eslint src --ext .js --fix",
+    "docker:build": "docker build -t travelmind-api .",
+    "docker:run": "docker run -p 3001:3001 travelmind-api"
+  },
+  "keywords": [
+    "travel",
+    "ai",
+    "ollama",
+    "mariadb",
+    "api",
+    "backend"
+  ],
+  "author": {
+    "name": "TravelMind Team",
+    "email": "backend@travelmind.ai"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "dotenv": "^16.3.1",
+    "mariadb": "^3.2.0",
+    "axios": "^1.5.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "joi": "^17.10.0",
+    "express-rate-limit": "^6.10.0",
+    "compression": "^1.7.4",
+    "morgan": "^1.10.0",
+    "winston": "^3.10.0",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.32.5",
+    "nodemailer": "^6.9.5",
+    "cron": "^2.4.4",
+    "redis": "^4.6.8",
+    "socket.io": "^4.7.2",
+    "uuid": "^9.0.0",
+    "moment": "^2.29.4",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "jest": "^29.6.4",
+    "supertest": "^6.3.3",
+    "eslint": "^8.48.0",
+    "eslint-config-node": "^4.1.0",
+    "@types/jest": "^29.5.4",
+    "sqlite3": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DrStang/TravelMind.AI/api.git"
+  }
+}
