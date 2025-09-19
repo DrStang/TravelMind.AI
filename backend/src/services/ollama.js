@@ -237,7 +237,7 @@ Current context: The user is in MEMORY mode, reviewing their travel experiences.
         // Add location context for companion mode
         if (context.mode === 'companion' && context.location) {
             systemPrompt += `\n\nCurrent Location: ${context.location.name}
-Weather: ${context.location.weather || 'Unknown'}
+Weather: ${context.location.weather || 'Unknown'} 
 Local Time: ${new Date().toLocaleString()}`;
         }
 

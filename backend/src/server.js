@@ -51,7 +51,7 @@ app.use(helmet({
 
 app.use(cors({
     origin: [
-        'https://travelmind-frontend-[hash]-uc.a.run.app', // Your Cloud Run frontend URL
+        'https://travelmind-ai-999524432888.us-central1.run.app', // Your Cloud Run frontend URL
         'http://localhost:3000' // Local development
     ],
     credentials: true
