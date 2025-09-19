@@ -289,47 +289,65 @@ router.post('/nearby-recommendations', async (req, res) => {
 });
 
 // POST /api/ai/translate - Translate text with context
-router.post('/translate', validate(translationSchema), async (req, res) => {
+router.post('/translate', async (req, res) => {
     try {
         const { text, targetLanguage, sourceLanguage, context } = req.body;
-        const userId = req.user.id;
 
-        // Use AI translation service
-        const translation = await ollama.translateText(text, targetLanguage, {
-            sourceLanguage,
-            context,
-            user: req.user
-        });
+        const translation = await TranslationService.translateWithContext(
+            text,
+            targetLanguage,
+            {
+                sourceLanguage,
+                type: context.type || 'general',
+                description: context.description,
+                location: context.location
+            }
+        );
 
         // Log translation for analytics
-        const database = require('../database/connection');
         await database.query(`
-      INSERT INTO analytics_events (user_id, event_type, event_data)
-      VALUES (?, 'translation', ?)
-    `, [userId, JSON.stringify({
-            originalText: text.substring(0, 100), // Store first 100 chars only
-            targetLanguage,
-            sourceLanguage,
-            context
+            INSERT INTO analytics_events (user_id, event_type, event_data)
+            VALUES (?, 'translation', ?)
+        `, [req.user.id, JSON.stringify({
+            sourceLanguage: translation.sourceLanguage,
+            targetLanguage: translation.targetLanguage,
+            textLength: text.length,
+            confidence: translation.confidence
         })]);
 
         res.json({
             success: true,
-            data: {
-                translation: translation.message,
-                originalText: text,
-                targetLanguage,
-                context,
-                timestamp: new Date().toISOString()
-            }
+            data: translation
         });
 
     } catch (error) {
-        logger.error('Translation error:', { error: error.message, userId: req.user.id });
+        logger.error('Translation error:', error);
         res.status(500).json({
             success: false,
-            error: 'Failed to translate text'
+            error: 'Translation failed'
         });
+    }
+});
+
+// Model info endpoint
+router.get('/models/capabilities', async (req, res) => {
+    try {
+        const models = await ollama.listModels();
+        const capabilities = models.map(model => ({
+            name: model.name,
+            ...ModelSelector.getModelCapabilities(model.name)
+        }));
+
+        res.json({
+            success: true,
+            data: {
+                available: capabilities,
+                selection: 'automatic', // or 'manual' if user can choose
+                current: process.env.OLLAMA_MODEL
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: 'Failed to get model info' });
     }
 });
 

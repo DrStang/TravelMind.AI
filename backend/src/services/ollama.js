@@ -1,6 +1,9 @@
 // src/services/ollama.js - Ollama AI Integration Service
 const axios = require('axios');
 const logger = require('../utils/logger');
+const ModelSelector = require('./modelSelector');
+const ResponseCache = require('./responseCache');
+const TranslationService = require('./translationService');
 
 class OllamaService {
     constructor() {
@@ -137,7 +140,80 @@ Current context: The user is in MEMORY mode, reviewing their travel experiences.
             return this.getFallbackResponse(message, context);
         }
     }
+    async chat(message, context = {}, userId = null) {
+        try {
+            // Generate cache key
+            const cacheKey = ResponseCache.generateKey(message, context, userId);
 
+            // Check cache first
+            const cachedResponse = await ResponseCache.get(cacheKey);
+            if (cachedResponse) {
+                logger.info('Cache hit for AI request', { userId, cacheKey });
+                return cachedResponse;
+            }
+
+            // Select appropriate model
+            const selectedModel = ModelSelector.selectModel(message, context);
+            context.model = selectedModel;
+
+            logger.info('AI request details', {
+                userId,
+                model: selectedModel,
+                mode: context.mode,
+                messageLength: message.length
+            });
+
+            // Make AI request with selected model
+            const response = await this.makeAIRequest(message, context, selectedModel);
+
+            // Cache the response
+            await ResponseCache.set(cacheKey, response);
+
+            return response;
+
+        } catch (error) {
+            logger.error('Ollama chat error:', error);
+            return this.getFallbackResponse(message, context);
+        }
+    }
+
+    async makeAIRequest(message, context, model) {
+        // Your existing AI request logic here
+        // But now using the dynamically selected model
+        const startTime = Date.now();
+
+        const payload = {
+            model: model,
+            messages: [
+                {
+                    role: 'system',
+                    content: this.buildSystemPrompt(context)
+                },
+                {
+                    role: 'user',
+                    content: message
+                }
+            ],
+            options: {
+                temperature: context.temperature || 0.7,
+                max_tokens: context.max_tokens || 1000
+            }
+        };
+
+        const response = await axios.post(`${this.baseURL}/api/chat`, payload, {
+            timeout: this.timeout
+        });
+
+        const responseTime = Date.now() - startTime;
+
+        return {
+            message: response.data.message.content,
+            model: model,
+            responseTime,
+            timestamp: new Date().toISOString()
+        };
+    }
+}
     buildSystemPrompt(context) {
         let systemPrompt = this.contextTemplates[context.mode] || this.contextTemplates.planning;
 
