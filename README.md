@@ -57,9 +57,9 @@ travelmind-ai/
 
 - [Frontend Setup](./frontend/README.md)
 - [Backend API](./backend/README.md)
-- [Deployment Guide](./docs/DEPLOYMENT.md)
+- [Deployment Guide](./docs/deployment.md)
 - [API Documentation](./docs/API.md)
-- [Contributing](./docs/CONTRIBUTING.md)
+- [Contributing](./docs/development/CONTRIBUTING.md)
 
 ## 📄 License
 
