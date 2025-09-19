@@ -26,6 +26,8 @@ const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 const httpServer = createServer(app);
+const PORT = process.env.PORT || 8080; // Cloud Run uses PORT env var
+const isDevelopment = process.env.NODE_ENV !== 'production';
 
 // Socket.IO setup for real-time features
 const io = new Server(httpServer, {
@@ -48,10 +50,11 @@ app.use(helmet({
 }));
 
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000",
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    origin: [
+        'https://travelmind-frontend-[hash]-uc.a.run.app', // Your Cloud Run frontend URL
+        'http://localhost:3000' // Local development
+    ],
+    credentials: true
 }));
 
 app.use(compression());
@@ -244,5 +247,7 @@ database.initialize()
         logger.error('Failed to initialize database:', error);
         process.exit(1);
     });
-
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 TravelMind API running on port ${PORT}`);
+});
 module.exports = { app, io };
