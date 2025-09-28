@@ -26,8 +26,9 @@ const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 const httpServer = createServer(app);
-const PORT = process.env.PORT || 8080; // Cloud Run uses PORT env var
 const isDevelopment = process.env.NODE_ENV !== 'production';
+
+const PORT = process.env.PORT || 3001;
 
 // Socket.IO setup for real-time features
 const io = new Server(httpServer, {
@@ -50,10 +51,7 @@ app.use(helmet({
 }));
 
 app.use(cors({
-    origin: [
-        'https://travelmind-ai-999524432888.us-central1.run.app', // Your Cloud Run frontend URL
-        'http://localhost:3000' // Local development
-    ],
+    origin: process.env.FRONTEND_URL || '*',
     credentials: true
 }));
 
@@ -229,8 +227,6 @@ process.on('SIGTERM', async () => {
         });
     });
 });
-
-const PORT = process.env.PORT || 3001;
 
 // Initialize database and start server
 database.initialize()
